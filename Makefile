@@ -33,7 +33,7 @@ build: beautiful make-antistar
 
 canonicalize: make-antistar
 	conda run -n make-antistar pip install -e make/canonicalize >/dev/null;
-	conda run -n make-antistar python -m canonicalize -- .;
+	conda run -n make-antistar python -m canonicalize -- pyproject.toml make/canonicalize/pyproject.toml;
 
 clean:
 	rm -fr 'dist/';

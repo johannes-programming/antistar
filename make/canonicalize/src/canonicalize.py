@@ -33,11 +33,52 @@ SELECT: Final[tuple[str, ...]] = (
 )
 
 
+def file_project(data: dict[str, Any], /) -> dict[str, Any]:
+    name: str
+    name = canonicalize_name(data["name"])
+    data.setdefault("dependencies", [])
+    data["dependencies"] = list(
+        map(file_project_dependency, data["dependencies"])
+    )
+    data["name"] = name
+    data["urls"]["Download"] = f"https://pypi.org/project/{name}/#files"
+    data["urls"]["Index"] = f"https://pypi.org/project/{name}/"
+    data["urls"]["Source"] = f"https://github.com/johannes-programming/{name}/"
+    data["urls"]["Website"] = f"https://{name}.johannes-programming.online/"
+    if not isinstance(data["readme"], dict):
+        data["readme"] = dict(file=data["readme"])
+    if "file" not in data["readme"]:
+        data["readme"]["file"] = "README.rst"
+    if "content-type" not in data["readme"]:
+        data["readme"]["content-type"] = "text/x-rst"
+    return data
+
+
+def file_project_dependency(dependency: str) -> str:
+    req: Requirement
+    req = Requirement(dependency)
+    req.name = canonicalize_name(req.name)
+    return str(req)
+
+
+def file_tool_ruff(data: dict[str, Any], /) -> dict[str, Any]:
+    data["line-length"] = 79
+    data["indent-width"] = 4
+    data.setdefault("format", dict())
+    data["format"]["indent-style"] = "space"
+    data.setdefault("lint", dict())
+    data["lint"].setdefault("select", list())
+    data["lint"]["select"] = list(
+        sorted(set(data["lint"]["select"]) | set(SELECT))
+    )
+    return data
+
+
 def main(args: abc.Iterable[str] | None = None) -> int:
     space: argparse.Namespace
     try:
         space = parse_args(args)
-        run(space.project)
+        run(*space.targets)
     except SystemExit as exit:
         if isinstance(exit.code, int):
             return int(exit.code)
@@ -57,61 +98,26 @@ def parse_args(args: abc.Iterable[str] | None = None) -> argparse.Namespace:
         fromfile_prefix_chars="@",
         prog="canonicalize",
     )
-    parser.add_argument("project", type=Path)
+    parser.add_argument("targets", nargs="*", type=Path)
     return parser.parse_args(args)
 
 
-def run(project: Path, /) -> None:
+def run(*targets: Path) -> None:
+    target: Path
+    for target in targets:
+        run_target(target)
+
+
+def run_target(pyproject: Path, /) -> None:
     data: dict[str, Any]
     instream: io.BufferedReader
     outstream: io.BufferedWriter
-    pyproject: Path
-    pyproject = project / "pyproject.toml"
     with open(pyproject, "rb") as instream:
         data = tomllib.load(instream)
-    data["project"] = run_project(data["project"])
-    data["tool"]["ruff"] = run_tool_ruff(data["tool"]["ruff"])
+    data["project"] = file_project(data["project"])
+    data["tool"]["ruff"] = file_tool_ruff(data["tool"]["ruff"])
     with open(pyproject, "wb") as outstream:
         tomli_w.dump(data, outstream)
-
-
-def run_dependency(dependency: str) -> str:
-    req: Requirement
-    req = Requirement(dependency)
-    req.name = canonicalize_name(req.name)
-    return str(req)
-
-
-def run_project(data: dict[str, Any], /) -> dict[str, Any]:
-    name: str
-    name = canonicalize_name(data["name"])
-    data.setdefault("dependencies", [])
-    data["dependencies"] = list(map(run_dependency, data["dependencies"]))
-    data["name"] = name
-    data["urls"]["Download"] = f"https://pypi.org/project/{name}/#files"
-    data["urls"]["Index"] = f"https://pypi.org/project/{name}/"
-    data["urls"]["Source"] = f"https://github.com/johannes-programming/{name}/"
-    data["urls"]["Website"] = f"https://{name}.johannes-programming.online/"
-    if not isinstance(data["readme"], dict):
-        data["readme"] = dict(file=data["readme"])
-    if "file" not in data["readme"]:
-        data["readme"]["file"] = "README.rst"
-    if "content-type" not in data["readme"]:
-        data["readme"]["content-type"] = "text/x-rst"
-    return data
-
-
-def run_tool_ruff(data: dict[str, Any], /) -> dict[str, Any]:
-    data["line-length"] = 79
-    data["indent-width"] = 4
-    data.setdefault("format", dict())
-    data["format"]["indent-style"] = "space"
-    data.setdefault("lint", dict())
-    data["lint"].setdefault("select", list())
-    data["lint"]["select"] = list(
-        sorted(set(data["lint"]["select"]) | set(SELECT))
-    )
-    return data
 
 
 if __name__ == "__main__":
