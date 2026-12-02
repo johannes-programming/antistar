@@ -6,9 +6,10 @@ requires = [
 
 [project]
 name = "antistar"
-version = "1.2.0.post1"
+version = "1.2.0.post2"
 description = "This project provides a function that returns its positional arguments as a tuple."
-readme = "README.rst"
+readme.content-type = "text/x-rst"
+readme.file = "README.rst"
 keywords = []
 license = "MIT"
 license-files = [
@@ -19,7 +20,7 @@ authors = [
 ]
 requires-python = ">=3.11"
 classifiers = [
-    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
     "Natural Language :: English",
     "Operating System :: OS Independent",
     "Programming Language :: Python",
@@ -39,6 +40,8 @@ urls.Website = "https://antistar.johannes-programming.online/"
 
 [tool.ruff]
 line-length = 79
+indent-width = 4
+format.indent-style = "space"
 lint.select = [
     "ANN001",
     "ANN002",
@@ -49,6 +52,7 @@ lint.select = [
     "PLE0605",
     "RUF022",
     "RUF068",
+    "TC",
     "UP035",
 ]
 
