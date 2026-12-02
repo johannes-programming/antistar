@@ -46,14 +46,14 @@ def parse_args(args: abc.Iterable[str] | None = None) -> argparse.Namespace:
         "-V",
         "--version",
         action="version",
-        help="print the version and abort",
+        help="Print the version and return.",
         version=version,
     )
     parser.add_argument(
         "-h",
         "--help",
         action="help",
-        help="print this message and abort",
+        help="Print this message and return.",
     )
     parser.add_argument(
         "items",

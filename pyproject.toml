@@ -6,7 +6,7 @@ requires = [
 
 [project]
 name = "antistar"
-version = "1.2.0.post2"
+version = "1.2.1"
 description = "This project provides a function that returns its positional arguments as a tuple."
 readme.content-type = "text/x-rst"
 readme.file = "README.rst"
