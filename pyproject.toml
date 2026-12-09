@@ -6,7 +6,7 @@ requires = [
 
 [project]
 name = "antistar"
-version = "1.2.2"
+version = "1.2.2.post0"
 description = "This project provides a function that returns its positional arguments as a tuple."
 readme.content-type = "text/x-rst"
 readme.file = "README.rst"
@@ -40,6 +40,7 @@ urls.Website = "https://antistar.johannes-programming.online/"
 scripts.antistar = "antistar:main"
 
 [tool.ruff]
+required-version = "<1,>=0.17"
 line-length = 79
 indent-width = 4
 format.indent-style = "space"
