@@ -7,6 +7,7 @@ import logging
 import string
 import sys
 import tomllib
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, Final
 
 import filelisting
@@ -173,6 +174,19 @@ SELECT: Final[tuple[str, ...]] = (
 )
 
 
+def get_scripts(file: str, /) -> dict[str, str]:
+    ans: dict[str, str]
+    mainfile: Path
+    name: str
+    pattern: Path
+    ans = dict()
+    pattern = Path(file).parent / "src" / "*" / "__main__.py"
+    for mainfile in map(Path, filelisting.file_list(str(pattern))):
+        name = mainfile.parent.name
+        ans[name] = f"{name}:main"
+    return ans
+
+
 def main(args: abc.Iterable[str] | None = None) -> int:
     space: argparse.Namespace
     try:
@@ -217,13 +231,15 @@ def run_file(pyproject: str, /) -> None:
     outstream: io.BufferedWriter
     with open_arg(pyproject, "rb") as instream:
         data = tomllib.load(instream)
-    data["project"] = run_file_project(data.get("project", dict()))
+    data["project"] = run_file_project(
+        data.get("project", dict()), file=pyproject
+    )
     data["tool"] = run_file_tool(data.get("tool", dict()))
     with open_arg(pyproject, "wb") as outstream:
         tomli_w.dump(data, outstream)
 
 
-def run_file_project(data: dict[str, Any], /) -> dict[str, Any]:
+def run_file_project(data: dict[str, Any], /, *, file: str) -> dict[str, Any]:
     name: str
     name = canonicalize_name(data["name"])
     data.setdefault("dependencies", [])
@@ -238,6 +254,7 @@ def run_file_project(data: dict[str, Any], /) -> dict[str, Any]:
     data["urls"]["Index"] = f"https://pypi.org/project/{name}/"
     data["urls"]["Source"] = f"https://github.com/johannes-programming/{name}/"
     data["urls"]["Website"] = f"https://{name}.johannes-programming.online/"
+    data["scripts"] = get_scripts(file)
     return data
 
 

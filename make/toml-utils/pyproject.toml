@@ -41,6 +41,7 @@ urls.Download = "https://pypi.org/project/toml-utils/#files"
 urls.Index = "https://pypi.org/project/toml-utils/"
 urls.Source = "https://github.com/johannes-programming/toml-utils/"
 urls.Website = "https://toml-utils.johannes-programming.online/"
+scripts.toml_utils = "toml_utils:main"
 
 [tool.ruff]
 required-version = "<1,>=0.17"
