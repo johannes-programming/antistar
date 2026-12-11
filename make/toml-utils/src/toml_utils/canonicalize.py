@@ -4,6 +4,7 @@ __all__: list[str] = ["main", "parse_args", "run"]
 
 import argparse
 import logging
+import string
 import sys
 import tomllib
 from typing import TYPE_CHECKING, Any, Final
@@ -23,7 +24,49 @@ SELECT: Final[tuple[str, ...]] = (
     "ANN001",
     "ANN002",
     "ANN003",
-    "F",
+    "F401",
+    "F402",
+    "F403",
+    "F404",
+    "F405",
+    "F406",
+    "F407",
+    "F501",
+    "F502",
+    "F503",
+    "F504",
+    "F505",
+    "F506",
+    "F507",
+    "F508",
+    "F509",
+    "F521",
+    "F522",
+    "F523",
+    "F524",
+    "F525",
+    "F541",
+    "F601",
+    "F602",
+    "F621",
+    "F622",
+    "F631",
+    "F632",
+    "F633",
+    "F634",
+    "F701",
+    "F702",
+    "F704",
+    "F706",
+    "F707",
+    "F722",
+    "F811",
+    "F821",
+    "F822",
+    "F823",
+    "F841",
+    "F842",
+    "F901",
     "FURB105",
     "FURB110",
     "FURB116",
@@ -46,7 +89,8 @@ SELECT: Final[tuple[str, ...]] = (
     "FURB187",
     "FURB188",
     "FURB192",
-    "I",
+    "I001",
+    "I002",
     "PLE0604",
     "PLE0605",
     "RUF001",
@@ -99,7 +143,14 @@ SELECT: Final[tuple[str, ...]] = (
     "RUF103",
     "RUF104",
     "RUF200",
-    "TC",
+    "TC001",
+    "TC002",
+    "TC003",
+    "TC004",
+    "TC005",
+    "TC006",
+    "TC007",
+    "TC010",
     "UP001",
     "UP003",
     "UP004",
@@ -221,15 +272,24 @@ def run_file_tool_pyproject_fmt(data: dict[str, Any], /) -> dict[str, Any]:
 
 
 def run_file_tool_ruff(data: dict[str, Any], /) -> dict[str, Any]:
-    data.setdefault("line-length", 79)
     data.setdefault("indent-width", 4)
+    data.setdefault("line-length", 79)
+    data.setdefault("preview", False)
     data.setdefault("format", dict())
     data["format"].setdefault("indent-style", "space")
     data.setdefault("lint", dict())
-    data["lint"].setdefault("select", list())
-    data["lint"]["select"] = list(sorted({*data["lint"]["select"], *SELECT}))
+    data["lint"]["select"] = run_file_tool_ruff_select(
+        data["lint"].get("select", [])
+    )
     data.setdefault("required-version", "<1,>=0.17")
     return data
+
+
+def run_file_tool_ruff_select(data: list[str]) -> list[str]:
+    ans: list[str]
+    ans = [x for x in data if (set(string.digits) & set(x))]
+    ans = list(sorted({*ans, *SELECT}))
+    return ans
 
 
 if __name__ == "__main__":
